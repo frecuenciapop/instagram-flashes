@@ -11,8 +11,8 @@ META_TOKEN = os.environ["META_TOKEN"]
 REPO = os.environ["GITHUB_REPOSITORY"]
 GH_TOKEN = os.environ["GITHUB_TOKEN"]
 
-GH_API = "https://" + "github.com"
-FB_API = "https://" + "facebook.com"
+GH_API = "https://" + "api." + "github.com"
+FB_API = "https://" + "graph." + "facebook.com" + "/v21.0"
 
 print("1. Descargando Flash 1 desde Google Drive...")
 gdown.download_folder(id="1d2ySB8F-yniWRIhre2VhroastHdZ4FBl", output="descargas", quiet=True, use_cookies=False)
