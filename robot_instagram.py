@@ -12,7 +12,7 @@ REPO = os.environ["GITHUB_REPOSITORY"]
 GH_TOKEN = os.environ["GITHUB_TOKEN"]
 
 GH_API = "https://" + "api." + "github.com"
-FB_API = "https://" + "graph." + "facebook.com" + "/v21.0"
+IG_API = "https://" + "graph." + "instagram.com" + "/v21.0"
 
 print("1. Descargando Flash 1 desde Google Drive...")
 gdown.download_folder(id="1d2ySB8F-yniWRIhre2VhroastHdZ4FBl", output="descargas", quiet=True, use_cookies=False)
@@ -50,15 +50,13 @@ with open("reel_diario.mp4", "rb") as f:
 video_url = asset["browser_download_url"]
 
 print("4. Obteniendo ID de Instagram y publicando Reel...")
-pages = requests.get(f"{FB_API}/me/accounts?fields=instagram_business_account&access_token={META_TOKEN}").json()
-ig_id = None
-for p in pages.get("data", []):
-    if "instagram_business_account" in p:
-        ig_id = p["instagram_business_account"]["id"]
-        break
+me = requests.get(f"{IG_API}/me?fields=id,username&access_token={META_TOKEN}").json()
+ig_id = me.get("id")
 
 if not ig_id:
-    raise RuntimeError(f"No se encontró cuenta de Instagram vinculada: {pages}")
+    raise RuntimeError(f"No se pudo leer la cuenta de Instagram: {me}")
+
+print("Cuenta detectada:", me.get("username"), ig_id)
 
 caption = (
     "📰 NOTI POP | El Flash de Frecuencia Pop\n\n"
@@ -68,19 +66,21 @@ caption = (
 )
 
 contenedor = requests.post(
-    f"{FB_API}/{ig_id}/media",
+    f"{IG_API}/{ig_id}/media",
     data={"media_type": "REELS", "video_url": video_url, "caption": caption, "access_token": META_TOKEN}
 ).json()
+if "id" not in contenedor:
+    raise RuntimeError(f"Error al crear contenedor en IG: {contenedor}")
 creation_id = contenedor["id"]
 
-for _ in range(20):
+for _ in range(25):
     time.sleep(10)
-    status = requests.get(f"{FB_API}/{creation_id}?fields=status_code&access_token={META_TOKEN}").json()
+    status = requests.get(f"{IG_API}/{creation_id}?fields=status_code&access_token={META_TOKEN}").json()
     if status.get("status_code") == "FINISHED":
         break
 
 pub = requests.post(
-    f"{FB_API}/{ig_id}/media_publish",
+    f"{IG_API}/{ig_id}/media_publish",
     data={"creation_id": creation_id, "access_token": META_TOKEN}
 ).json()
 
