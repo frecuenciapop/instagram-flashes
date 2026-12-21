@@ -2,10 +2,10 @@ import os
 import sys
 import time
 import subprocess
-import requests
 
-subprocess.check_call([sys.executable, "-m", "pip", "install", "gdown", "-q"])
+subprocess.check_call([sys.executable, "-m", "pip", "install", "gdown", "requests", "-q"])
 import gdown
+import requests
 
 META_TOKEN = os.environ["META_TOKEN"]
 REPO = os.environ["GITHUB_REPOSITORY"]
